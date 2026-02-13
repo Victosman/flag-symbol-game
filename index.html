@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔍 국기 상징 분류 게임</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .score-board {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            text-align: center;
+            padding: 10px 20px;
+        }
+
+        .score-item .label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-item .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .flag-display {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .flag-card {
+            background: #f8f9fa;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .flag-emoji {
+            font-size: 8em;
+            margin: 20px 0;
+            filter: drop-shadow(3px 3px 5px rgba(0,0,0,0.2));
+        }
+
+        .flag-image {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            margin: 20px 0;
+        }
+
+        .country-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 1.3em;
+            color: #555;
+            margin-top: 20px;
+        }
+
+        .categories {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .category {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .category:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+
+        .category.correct {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            border-color: #28a745;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .category.wrong {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            border-color: #dc3545;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .category-icon {
+            font-size: 3em;
+        }
+
+        .category-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .category-desc {
+            color: #666;
+            font-size: 0.95em;
+            margin-left: 65px;
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px 60px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+            text-align: center;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .feedback.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .feedback-icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .feedback-text {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .restart-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: transform 0.2s;
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .flag-emoji {
+                font-size: 5em;
+            }
+
+            .country-name {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 국기 상징 분류 게임</h1>
+            <p>국기를 보고 어떤 상징이 들어있는지 맞춰보세요!</p>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <div class="label">문제</div>
+                <div class="value"><span id="current">1</span> / <span id="total">12</span></div>
+            </div>
+            <div class="score-item">
+                <div class="label">정답</div>
+                <div class="value" style="color: #28a745;"><span id="correct">0</span></div>
+            </div>
+            <div class="score-item">
+                <div class="label">오답</div>
+                <div class="value" style="color: #dc3545;"><span id="wrong">0</span></div>
+            </div>
+            <div class="score-item">
+                <div class="label">정답률</div>
+                <div class="value" style="color: #ffc107;"><span id="accuracy">0</span>%</div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="flag-display">
+                <div class="flag-card">
+                    <img class="flag-image" id="flagImage" src="" alt="국기">
+                    <div class="country-name" id="countryName">미국</div>
+                </div>
+                <div class="question">
+                    이 국기에는 어떤 상징이 들어있나요?
+                </div>
+            </div>
+
+            <div class="categories">
+                <div class="category" onclick="checkAnswer('star')">
+                    <div class="category-header">
+                        <div class="category-icon">⭐</div>
+                        <div class="category-title">별</div>
+                    </div>
+                    <div class="category-desc">희망, 주나 지역을 상징</div>
+                </div>
+
+                <div class="category" onclick="checkAnswer('moon')">
+                    <div class="category-header">
+                        <div class="category-icon">🌙</div>
+                        <div class="category-title">달</div>
+                    </div>
+                    <div class="category-desc">이슬람교 사람이 많은 나라</div>
+                </div>
+
+                <div class="category" onclick="checkAnswer('sun')">
+                    <div class="category-header">
+                        <div class="category-icon">☀️</div>
+                        <div class="category-title">해</div>
+                    </div>
+                    <div class="category-desc">빛, 에너지, 희망을 상징</div>
+                </div>
+
+                <div class="category" onclick="checkAnswer('plant')">
+                    <div class="category-header">
+                        <div class="category-icon">🌿</div>
+                        <div class="category-title">식물</div>
+                    </div>
+                    <div class="category-desc">나라를 대표하는 나무나 꽃</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="feedback" id="feedback">
+        <div class="feedback-icon" id="feedbackIcon">🎉</div>
+        <div class="feedback-text" id="feedbackText">정답입니다!</div>
+        <div id="explanation" style="color: #666; margin-bottom: 20px;"></div>
+        <button class="next-btn" onclick="nextQuestion()">다음 문제</button>
+    </div>
+
+    <script>
+        const flags = [
+            { 
+                emoji: '🇺🇸', 
+                name: '미국', 
+                symbol: 'star', 
+                detail: '50개 주를 나타내는 50개의 별',
+                image: 'https://flagcdn.com/w640/us.png'
+            },
+            { 
+                emoji: '🇨🇳', 
+                name: '중국', 
+                symbol: 'star', 
+                detail: '5개의 노란 별이 있어요',
+                image: 'https://flagcdn.com/w640/cn.png'
+            },
+            { 
+                emoji: '🇦🇺', 
+                name: '호주', 
+                symbol: 'star', 
+                detail: '남십자성을 나타내는 별들',
+                image: 'https://flagcdn.com/w640/au.png'
+            },
+            { 
+                emoji: '🇧🇷', 
+                name: '브라질', 
+                symbol: 'star', 
+                detail: '27개 주를 나타내는 별들',
+                image: 'https://flagcdn.com/w640/br.png'
+            },
+            
+            { 
+                emoji: '🇹🇷', 
+                name: '터키', 
+                symbol: 'moon', 
+                detail: '하얀 달과 별이 있어요',
+                image: 'https://flagcdn.com/w640/tr.png'
+            },
+            { 
+                emoji: '🇵🇰', 
+                name: '파키스탄', 
+                symbol: 'moon', 
+                detail: '초록색 바탕에 하얀 달과 별',
+                image: 'https://flagcdn.com/w640/pk.png'
+            },
+            { 
+                emoji: '🇩🇿', 
+                name: '알제리', 
+                symbol: 'moon', 
+                detail: '빨간 달과 별이 있어요',
+                image: 'https://flagcdn.com/w640/dz.png'
+            },
+            
+            { 
+                emoji: '🇯🇵', 
+                name: '일본', 
+                symbol: 'sun', 
+                detail: '빨간 원은 태양을 상징해요',
+                image: 'https://flagcdn.com/w640/jp.png'
+            },
+            { 
+                emoji: '🇦🇷', 
+                name: '아르헨티나', 
+                symbol: 'sun', 
+                detail: '하얀 줄무늬에 노란 해가 있어요',
+                image: 'https://flagcdn.com/w640/ar.png'
+            },
+            { 
+                emoji: '🇰🇷', 
+                name: '대한민국', 
+                symbol: 'sun', 
+                detail: '태극 문양은 음양을 상징해요',
+                image: 'https://flagcdn.com/w640/kr.png'
+            },
+            
+            { 
+                emoji: '🇨🇦', 
+                name: '캐나다', 
+                symbol: 'plant', 
+                detail: '빨간 단풍잎이 있어요',
+                image: 'https://flagcdn.com/w640/ca.png'
+            },
+            { 
+                emoji: '🇱🇧', 
+                name: '레바논', 
+                symbol: 'plant', 
+                detail: '초록색 삼나무가 있어요',
+                image: 'https://flagcdn.com/w640/lb.png'
+            }
+        ];
+
+        let currentIndex = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let currentFlag = null;
+        let answered = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        const shuffledFlags = shuffleArray(flags);
+
+        function loadQuestion() {
+            answered = false;
+            currentFlag = shuffledFlags[currentIndex];
+            document.getElementById('flagImage').src = currentFlag.image;
+            document.getElementById('flagImage').alt = currentFlag.name + ' 국기';
+            document.getElementById('countryName').textContent = currentFlag.name;
+            document.getElementById('current').textContent = currentIndex + 1;
+            document.getElementById('total').textContent = shuffledFlags.length;
+
+            // 카테고리 초기화
+            document.querySelectorAll('.category').forEach(cat => {
+                cat.classList.remove('correct', 'wrong');
+            });
+        }
+
+        function checkAnswer(selected) {
+            if (answered) return;
+            answered = true;
+
+            const categories = document.querySelectorAll('.category');
+            const isCorrect = selected === currentFlag.symbol;
+
+            if (isCorrect) {
+                correctCount++;
+                document.getElementById('correct').textContent = correctCount;
+                
+                // 정답 카테고리 표시
+                categories.forEach(cat => {
+                    if (cat.onclick.toString().includes(selected)) {
+                        cat.classList.add('correct');
+                    }
+                });
+
+                showFeedback(true, currentFlag.detail);
+            } else {
+                wrongCount++;
+                document.getElementById('wrong').textContent = wrongCount;
+
+                // 선택한 카테고리는 오답 표시
+                categories.forEach(cat => {
+                    if (cat.onclick.toString().includes(selected)) {
+                        cat.classList.add('wrong');
+                    }
+                });
+
+                // 정답 카테고리 표시
+                categories.forEach(cat => {
+                    if (cat.onclick.toString().includes(currentFlag.symbol)) {
+                        cat.classList.add('correct');
+                    }
+                });
+
+                showFeedback(false, currentFlag.detail);
+            }
+
+            // 정답률 업데이트
+            const accuracy = Math.round((correctCount / (correctCount + wrongCount)) * 100);
+            document.getElementById('accuracy').textContent = accuracy;
+        }
+
+        function showFeedback(isCorrect, detail) {
+            const overlay = document.getElementById('overlay');
+            const feedback = document.getElementById('feedback');
+            const icon = document.getElementById('feedbackIcon');
+            const text = document.getElementById('feedbackText');
+            const explanation = document.getElementById('explanation');
+
+            if (isCorrect) {
+                icon.textContent = '🎉';
+                text.textContent = '정답입니다!';
+                text.style.color = '#28a745';
+            } else {
+                icon.textContent = '😅';
+                text.textContent = '아쉬워요!';
+                text.style.color = '#dc3545';
+            }
+
+            explanation.textContent = detail;
+
+            overlay.classList.add('show');
+            feedback.classList.add('show');
+        }
+
+        function nextQuestion() {
+            const overlay = document.getElementById('overlay');
+            const feedback = document.getElementById('feedback');
+
+            overlay.classList.remove('show');
+            feedback.classList.remove('show');
+
+            currentIndex++;
+
+            if (currentIndex >= shuffledFlags.length) {
+                showFinalResults();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        function showFinalResults() {
+            const accuracy = Math.round((correctCount / (correctCount + wrongCount)) * 100);
+            const icon = document.getElementById('feedbackIcon');
+            const text = document.getElementById('feedbackText');
+            const explanation = document.getElementById('explanation');
+            const overlay = document.getElementById('overlay');
+            const feedback = document.getElementById('feedback');
+
+            let message = '';
+            let emoji = '';
+
+            if (accuracy >= 90) {
+                emoji = '🏆';
+                message = '완벽해요!';
+            } else if (accuracy >= 70) {
+                emoji = '🌟';
+                message = '잘했어요!';
+            } else if (accuracy >= 50) {
+                emoji = '👍';
+                message = '좋아요!';
+            } else {
+                emoji = '💪';
+                message = '다시 도전해봐요!';
+            }
+
+            icon.textContent = emoji;
+            text.textContent = `${message} ${accuracy}% 정답!`;
+            text.style.color = '#667eea';
+            explanation.innerHTML = `
+                정답: ${correctCount}개 / 오답: ${wrongCount}개<br>
+                <button class="restart-btn" onclick="restartGame()">다시 하기</button>
+            `;
+
+            // 다음 문제 버튼 숨기기
+            document.querySelector('.next-btn').style.display = 'none';
+
+            overlay.classList.add('show');
+            feedback.classList.add('show');
+        }
+
+        function restartGame() {
+            currentIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            document.getElementById('correct').textContent = 0;
+            document.getElementById('wrong').textContent = 0;
+            document.getElementById('accuracy').textContent = 0;
+            
+            const overlay = document.getElementById('overlay');
+            const feedback = document.getElementById('feedback');
+            overlay.classList.remove('show');
+            feedback.classList.remove('show');
+            
+            document.querySelector('.next-btn').style.display = 'block';
+            
+            loadQuestion();
+        }
+
+        // 게임 시작
+        loadQuestion();
+    </script>
+</body>
+</html>
